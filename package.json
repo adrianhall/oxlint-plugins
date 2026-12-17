@@ -1,6 +1,6 @@
 {
   "name": "@adrianhall/oxlint-plugins",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": false,
   "description": "Custom Oxlint JS plugins enforcing Cloudflare application architecture and security best practices",
   "keywords": [
