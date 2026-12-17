@@ -1,0 +1,7 @@
+minimumReleaseAge: 10080
+minimumReleaseAgeIgnoreMissingTime: false
+minimumReleaseAgeExclude:
+  - '@cloudflare/*'
+permissions:
+  '@cloudflare/oxlint-config':
+    skills: false

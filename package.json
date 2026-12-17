@@ -1,0 +1,77 @@
+{
+  "name": "@adrianhall/oxlint-plugins",
+  "version": "1.0.0",
+  "private": false,
+  "description": "Custom Oxlint JS plugins enforcing Cloudflare application architecture and security best practices",
+  "keywords": [
+    "ai-gateway",
+    "alchemy",
+    "cloudflare",
+    "cloudflare-access",
+    "cloudflare-workers",
+    "lint",
+    "oxlint",
+    "oxlint-plugin",
+    "vite-plus"
+  ],
+  "homepage": "https://github.com/adrianhall/oxlint-plugins#readme",
+  "bugs": {
+    "url": "https://github.com/adrianhall/oxlint-plugins/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adrianhall/oxlint-plugins.git"
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "type": "module",
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./no-overprovisioned-access-policy": {
+      "types": "./dist/rules/no-overprovisioned-access-policy.d.mts",
+      "import": "./dist/rules/no-overprovisioned-access-policy.mjs"
+    },
+    "./require-ai-gateway": {
+      "types": "./dist/rules/require-ai-gateway.d.mts",
+      "import": "./dist/rules/require-ai-gateway.mjs"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "check": "run-s check:code check:docs check:pack",
+    "check:code": "vp check",
+    "check:docs": "markdownlint-cli2",
+    "check:pack": "npm pack --ignore-scripts --dry-run",
+    "fix": "run-s fix:code fix:docs",
+    "fix:code": "vp check --fix",
+    "fix:docs": "markdownlint-cli2 --fix",
+    "pretest": "pnpm run build",
+    "test": "vp test run --coverage"
+  },
+  "devDependencies": {
+    "@cloudflare/oxlint-config": "^0.2.0",
+    "@types/node": "~26.6.11",
+    "@vitest/coverage-istanbul": "~5.1.2",
+    "markdownlint-cli2": "~0.24.2",
+    "npm-run-all2": "~9.1.0",
+    "vite-plus": "~1.9.0"
+  },
+  "peerDependencies": {
+    "vite-plus": ">=1.8.0"
+  },
+  "engines": {
+    "node": "^24.11.0 || >=26.0.0"
+  },
+  "packageManager": "pnpm@12.29.0"
+}

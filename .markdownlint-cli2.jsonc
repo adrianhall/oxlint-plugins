@@ -1,0 +1,7 @@
+{
+  "globs": ["*.md", "docs/**/*.md"],
+  "config": {
+    // Oxfmt is configured not to wrap Markdown prose. Do not enforce a fixed line length.
+    "MD013": false
+  }
+}
