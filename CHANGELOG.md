@@ -2,6 +2,10 @@
 
 ## Next release
 
+## 1.0.1
+
+- Simplify the GitHub release workflow by moving validation and publishing logic into tested scripts. No changes to the plugin or its rules.
+
 ## 1.0.0
 
 - Initial release of `@adrianhall/oxlint-plugins`: the `cf` Oxlint plugin, published as ESM with TypeScript declarations.
