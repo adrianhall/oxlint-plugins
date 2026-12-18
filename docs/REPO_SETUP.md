@@ -55,6 +55,10 @@ The [release workflow](../.github/workflows/release.yml) builds and publishes th
 4. Under **Deployment branches and tags**, add a **Tag** rule for **`v*.*.*`** so release tags are allowed to deploy to `github-pages` (by default GitHub only permits the `main` branch).
 5. Save the environment settings.
 
+### First Pages deployment without an npm release
+
+While the temporary **Publish docs** workflow is available, allow the `main` branch in the `github-pages` environment. After the workflow lands on `main`, open **Actions → Publish docs → Run workflow**, select `main`, and start the run. It builds, validates, and deploys only the site. Once the site is live, remove the temporary workflow in a follow-up pull request. Keep the release tag rule for future Pages deployments.
+
 ## Step 5: Bootstrap the package on npmjs.org
 
 npm only exposes Trusted Publisher settings for packages that already exist, so publish a throwaway placeholder first. Never publish the real release version locally; the first real version must come from CI.
