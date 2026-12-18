@@ -140,13 +140,16 @@ export interface CheckDocsResult {
 const RETRYABLE_STATUSES = new Set([408, 425, 429, 500, 502, 503, 504]);
 const HEAD_FALLBACK_STATUSES = new Set([403, 405, 501]);
 
+const HTML_ENTITIES = new Map([
+  ['&amp;', '&'],
+  ['&lt;', '<'],
+  ['&gt;', '>'],
+  ['&quot;', '"'],
+  ['&#39;', "'"]
+]);
+
 function decodeEntities(value: string): string {
-  return value
-    .replaceAll('&amp;', '&')
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&quot;', '"')
-    .replaceAll('&#39;', "'");
+  return value.replaceAll(/&(?:amp|lt|gt|quot|#39);/g, (entity) => HTML_ENTITIES.get(entity) ?? entity);
 }
 
 function parseAttributes(tagContent: string): Map<string, string> {
@@ -429,16 +432,19 @@ export async function checkDocs(options: CheckDocsOptions = {}): Promise<CheckDo
     contextLabel: string
   ): Promise<string | undefined> => {
     const trimmed = rawRef.trim();
-    if (
-      trimmed.length === 0
-      || trimmed.startsWith('mailto:')
-      || trimmed.startsWith('tel:')
-      || trimmed.startsWith('data:')
-    ) {
+    if (trimmed.length === 0) {
       return undefined;
     }
-    if (trimmed.startsWith('javascript:')) {
-      errors.push(`${sourceFile} (${contextLabel}): disallowed javascript: link '${trimmed}'`);
+    const protocol = URL.parse(trimmed, origin)?.protocol;
+    if (protocol === 'mailto:' || protocol === 'tel:') {
+      return undefined;
+    }
+    if (protocol === undefined) {
+      errors.push(`${sourceFile} (${contextLabel}): invalid URL '${trimmed}'`);
+      return undefined;
+    }
+    if (protocol !== 'http:' && protocol !== 'https:') {
+      errors.push(`${sourceFile} (${contextLabel}): unsupported URL scheme '${protocol}' in '${trimmed}'`);
       return undefined;
     }
 

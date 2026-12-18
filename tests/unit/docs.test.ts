@@ -57,7 +57,7 @@ function makeOkFetch(): OkFetchStub {
 }
 
 const alwaysBrokenOxcFetch: FetchLike = (url) => {
-  if (url.includes('oxc.rs')) {
+  if (new URL(url).hostname === 'oxc.rs') {
     return Promise.resolve({ ok: false, status: 404 });
   }
   return Promise.resolve({ ok: true, status: 200 });
@@ -366,6 +366,28 @@ describe('buildDocs and checkDocs', () => {
     ).toBe(true);
   });
 
+  it('decodes HTML attributes once and rejects unsupported URL schemes', async () => {
+    const outDir = await makeTempDir('oxlint-docs-link-validation-');
+    await buildDocs({ sourceDir: DOCS_SOURCE_DIR, outDir });
+    const indexPath = join(outDir, 'index.html');
+    const html = await readFile(indexPath, 'utf8');
+    await writeFile(
+      indexPath,
+      html.replace(
+        '</article>',
+        '<a href="#literal&amp;lt;">Literal entity</a><span id="literal&amp;lt;"></span>'
+          + '<a href="#literal&lt;">Different anchor</a><a href="custom:example">Unsupported link</a></article>'
+      )
+    );
+
+    const report = await checkDocs({ outDir, checkExternal: false });
+    expect(report.errors).toHaveLength(2);
+    expect(report.errors).toEqual([
+      expect.stringContaining("broken anchor '#literal<'"),
+      expect.stringContaining("unsupported URL scheme 'custom:'")
+    ]);
+  });
+
   it('retries transient external failures, falls back from HEAD 405 to GET, and honors documented exceptions', async () => {
     const outDir = await makeTempDir('oxlint-docs-ext-');
     await buildDocs({ sourceDir: DOCS_SOURCE_DIR, outDir });
@@ -374,10 +396,10 @@ describe('buildDocs and checkDocs', () => {
     const flakyThenOkFetch: FetchLike = (url, init) => {
       const count = (attempts.get(url) ?? 0) + 1;
       attempts.set(url, count);
-      if (url.includes('oxc.rs') && init?.method === 'HEAD') {
+      if (new URL(url).hostname === 'oxc.rs' && init?.method === 'HEAD') {
         return Promise.resolve({ ok: false, status: 405 });
       }
-      if (url.includes('github.com') && count === 1) {
+      if (new URL(url).hostname === 'github.com' && count === 1) {
         return Promise.resolve({ ok: false, status: 503 });
       }
       return Promise.resolve({ ok: true, status: 200 });
