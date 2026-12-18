@@ -2,6 +2,8 @@
 
 ## Next release
 
+- Publish an agent-ready GitHub Pages documentation site (`https://adrianhall.github.io/oxlint-plugins/`) with Quick start, per-rule guides, FAQs, Contributing docs, equivalent plain Markdown URLs, `llms.txt`, and `sitemap.xml`, validated in CI and deployed automatically on release.
+
 ## 1.0.1
 
 - Simplify the GitHub release workflow by moving validation and publishing logic into tested scripts. No changes to the plugin or its rules.

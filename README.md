@@ -2,6 +2,8 @@
 
 Two opt-in [Oxlint JavaScript rules](https://oxc.rs/docs/guide/usage/linter/js-plugins.html) for Cloudflare applications. Use them in development and CI, not in Worker or browser bundles. They check source code, not deployed policy or runtime behavior.
 
+**Documentation:** Read the canonical guides, per-rule references, FAQs, and contributing instructions at **[adrianhall.github.io/oxlint-plugins](https://adrianhall.github.io/oxlint-plugins/)** (plain Markdown pages are indexed at [`llms.txt`](https://adrianhall.github.io/oxlint-plugins/llms.txt) for coding agents).
+
 ## Install
 
 Requires Node.js 24.11+ (on the 24.x line) or 26+, and Vite+ 1.8 or later. Vite+ is a peer dependency even when using standalone Oxlint; the plugin uses its rule API.

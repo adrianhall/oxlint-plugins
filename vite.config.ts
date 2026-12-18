@@ -8,7 +8,7 @@ import cloudflare from '@cloudflare/oxlint-config/vite-plus';
 export default defineConfig({
   fmt: {
     experimentalOperatorPosition: 'start',
-    ignorePatterns: ['dist/**', 'coverage/**', 'pnpm-lock.yaml'],
+    ignorePatterns: ['dist/**', 'dist-docs/**', 'coverage/**', 'pnpm-lock.yaml'],
     jsdoc: {
       capitalizeDescriptions: true,
       commentLineStrategy: 'multiline',
@@ -29,7 +29,7 @@ export default defineConfig({
   lint: {
     extends: [cloudflare],
     env: cloudflare.env,
-    ignorePatterns: [...cloudflare.ignorePatterns, 'dist/**', 'coverage/**'],
+    ignorePatterns: [...cloudflare.ignorePatterns, 'dist/**', 'dist-docs/**', 'coverage/**'],
     options: { typeAware: true, typeCheck: true }
   },
   pack: {
