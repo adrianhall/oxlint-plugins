@@ -40,9 +40,10 @@ This document is written so either a human maintainer or a coding agent (when ex
 
 5. **Approve the `release-gate` deployment.** Open the triggered **Release** workflow run in GitHub Actions. Wait for `validate` to pass, then approve the `release-gate` environment gate so the `publish` job runs.
 6. **Confirm completion.** Verify the workflow finishes in order:
-   1. `validate` — tag, version, ancestry, changelog, npm registry monotonicity, build, checks, and tests pass.
+   1. `validate` — tag, version, ancestry, changelog, npm registry monotonicity, build, checks, tests, and documentation build/link checks pass.
    2. `publish` — fresh `pnpm run build` followed by `npm publish --access public --provenance` (or exact-version confirmation on reruns).
    3. `github-release` — creates GitHub Release `vX.Y.Z` using that version's `CHANGELOG.md` section.
+   4. `deploy-docs` — builds and validates the documentation site for the GitHub Pages URL and deploys it to the `github-pages` environment.
 
 ## Pipeline guarantees
 
@@ -53,7 +54,7 @@ This document is written so either a human maintainer or a coding agent (when ex
 - the tagged commit is an ancestor of `origin/main`;
 - `CHANGELOG.md` contains a non-empty `## X.Y.Z` section;
 - no newer stable version is already published on npm;
-- `pnpm install --frozen-lockfile`, `pnpm run build`, `pnpm run check`, and `pnpm run test` all pass.
+- `pnpm install --frozen-lockfile`, `pnpm run build`, `pnpm run check`, `pnpm run test`, `pnpm run docs:build`, and `pnpm run docs:check` all pass.
 
 After approval, `publish` checks out the tag fresh, runs `pnpm install --frozen-lockfile` and `pnpm run build`, re-checks the npm registry immediately before publishing, and publishes with OIDC provenance (`id-token: write`). The `release` concurrency group (`cancel-in-progress: false`) prevents concurrent releases from racing.
 
@@ -61,7 +62,7 @@ After approval, `publish` checks out the tag fresh, runs `pnpm install --frozen-
 
 Rerun the failed **Release** workflow for the same tag after fixing a transient or external configuration issue. Never move, delete, or recreate a tag whose version was already published to npm.
 
-- **npm succeeded, but `github-release` failed:** rerun the workflow. `publish` detects the exact published version on npm, skips duplicate `npm publish`, and `github-release` creates the missing GitHub Release.
+- **npm succeeded, but `github-release` or `deploy-docs` failed:** rerun the workflow. `publish` detects the exact published version on npm and skips duplicate `npm publish`, `github-release` skips creation if the release already exists, and `deploy-docs` rebuilds and deploys GitHub Pages from the tagged commit.
 - **A newer stable version was published in the meantime:** reruns of older tags are rejected to prevent stale releases.
 - **Validation failed before publication:** inspect npm first with `npm view @adrianhall/oxlint-plugins@X.Y.Z version`. Only if npm returns 404 (not published) and no GitHub Release exists may you delete the bad tag (`git tag -d vX.Y.Z && git push origin :refs/tags/vX.Y.Z`), land a fix PR on `main`, and tag the new merge commit.
 
@@ -71,3 +72,4 @@ Rerun the failed **Release** workflow for the same tag after fixing a transient 
 - **`validate` rejects the tag:** verify the tag is annotated (`git cat-file -t refs/tags/vX.Y.Z` outputs `tag`), matches `v${package.json#version}`, has a non-empty `## X.Y.Z` section in `CHANGELOG.md`, and is an ancestor of `origin/main`.
 - **`release-gate` is blocked or rejected:** verify the `release-gate` GitHub environment allows `v*.*.*` tags and has `adrianhall` as required reviewer. See [`docs/REPO_SETUP.md`](./docs/REPO_SETUP.md).
 - **npm OIDC authentication fails:** confirm the Trusted Publisher settings match `adrianhall`, `oxlint-plugins`, `release.yml`, and `release-gate` verbatim, and that the configuration has not expired. Do not add an `NPM_TOKEN` secret to the workflow. See [`docs/REPO_SETUP.md`](./docs/REPO_SETUP.md).
+- **`deploy-docs` is blocked or fails to deploy Pages:** confirm GitHub Pages is configured with **Source: GitHub Actions** and that the `github-pages` environment permits `v*.*.*` tags under **Deployment branches and tags**. See [`docs/REPO_SETUP.md`](./docs/REPO_SETUP.md).

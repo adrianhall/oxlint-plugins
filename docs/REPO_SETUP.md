@@ -2,7 +2,7 @@
 
 Complete these one-time steps when creating a new repository from this project, or when rebuilding the publishing pipeline. They are ordered so that every dependency exists before the step that needs it. [RELEASING.md](../RELEASING.md) covers ongoing releases and assumes this setup is already in place.
 
-Steps 1–2 can be done at any time. Steps 3–6 must run in order, and step 5 must finish within two days of step 4.
+Steps 1–4 can be done at any time. Steps 5–7 must run in order, and step 6 must finish within two days of step 5.
 
 ## Prerequisites
 
@@ -20,7 +20,7 @@ Create a branch ruleset so every change, including release metadata, lands throu
 3. Under **Target branches**, choose **Include default branch**.
 4. Leave the **Bypass list** empty so the rules apply to maintainers too.
 5. Enable **Require a pull request before merging**. Set **Required approvals** to `0` for a single maintainer, or `1` to require an independent reviewer.
-6. Enable **Require status checks to pass** and add **`ci-pass`** from GitHub Actions. The check only appears in the list after the [CI workflow](../.github/workflows/ci.yml) has run once; `ci-pass` already depends on the `check` and `test` jobs, so do not add those separately.
+6. Enable **Require status checks to pass** and add **`ci-pass`** from GitHub Actions. The check only appears in the list after the [CI workflow](../.github/workflows/ci.yml) has run once; `ci-pass` already depends on the `check`, `test`, and `check-docs` jobs, so do not add those separately.
 7. Enable **Block force pushes** and **Restrict deletions**. Leave **Restrict updates** off; it would block normal merges.
 8. Save the ruleset.
 
@@ -45,7 +45,17 @@ The release workflow and the npm Trusted Publisher both bind to this exact envir
 4. Under **Deployment branches and tags**, select **Selected branches and tags**, add a **Tag** rule for **`v*.*.*`**, and save.
 5. Leave **Environment secrets** empty. Do not add an `NPM_TOKEN`; publishing uses OIDC.
 
-## Step 4: Bootstrap the package on npmjs.org
+## Step 4: Enable GitHub Pages for release deployments
+
+The [release workflow](../.github/workflows/release.yml) builds and publishes the documentation site to GitHub Pages automatically after npm publish and GitHub Release creation succeed. Complete this one-time setup before running a release so the `deploy-docs` job can deploy from `v*.*.*` tags:
+
+1. Open **Settings → Pages**.
+2. Under **Build and deployment → Source**, select **GitHub Actions**.
+3. Open **Settings → Environments → `github-pages`** (created automatically when GitHub Actions Pages is enabled).
+4. Under **Deployment branches and tags**, add a **Tag** rule for **`v*.*.*`** so release tags are allowed to deploy to `github-pages` (by default GitHub only permits the `main` branch).
+5. Save the environment settings.
+
+## Step 5: Bootstrap the package on npmjs.org
 
 npm only exposes Trusted Publisher settings for packages that already exist, so publish a throwaway placeholder first. Never publish the real release version locally; the first real version must come from CI.
 
@@ -71,7 +81,7 @@ Approve the browser-based two-factor prompt when the CLI asks. Use `--tag bootst
 
 If npm returns `E404` for the `PUT`, the authenticated account cannot create packages in the `@adrianhall` scope. Confirm the account with `npm whoami`, check its role in the npm organization, and ask an organization owner to grant publishing rights before retrying.
 
-## Step 5: Configure the npm Trusted Publisher
+## Step 6: Configure the npm Trusted Publisher
 
 Do this only when you are ready to release: a new Trusted Publisher configuration expires unless it completes its first successful publish within two days.
 
@@ -91,7 +101,7 @@ Do this only when you are ready to release: a new Trusted Publisher configuratio
 3. Under **Publishing access**, select **Require two-factor authentication and disallow tokens** so future releases can only publish through OIDC.
 4. Optionally grant the `developers` team package access to match other `@adrianhall` packages.
 
-## Step 6: Publish the first release
+## Step 7: Publish the first release
 
 The first release validates the Trusted Publisher connection and replaces the placeholder as `latest`.
 
@@ -106,11 +116,11 @@ The first release validates the Trusted Publisher connection and replaces the pl
    ```
 
 3. Approve the `release-gate` deployment in the triggered **Release** workflow run.
-4. Confirm the workflow completes `validate`, then `publish`, then `github-release`.
+4. Confirm the workflow completes `validate`, then `publish`, then `github-release`, then `deploy-docs`.
 
 For every later release, follow [RELEASING.md](../RELEASING.md).
 
-## Step 7: Post-release hardening
+## Step 8: Post-release hardening
 
 - Confirm the published version reports **GitHub Actions** as its publisher and shows a provenance attestation: `npm view @adrianhall/oxlint-plugins@X.Y.Z dist.attestations`.
 - Deprecate the placeholder: `npm deprecate @adrianhall/oxlint-plugins@0.0.1 "Bootstrap placeholder; use 1.0.0 or later"`.

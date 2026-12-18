@@ -53,6 +53,8 @@
     "check:code": "vp check",
     "check:docs": "markdownlint-cli2",
     "check:pack": "npm pack --ignore-scripts --dry-run",
+    "docs:build": "node scripts/docs/build.ts",
+    "docs:check": "node scripts/docs/check.ts",
     "fix": "run-s fix:code fix:docs",
     "fix:code": "vp check --fix",
     "fix:docs": "markdownlint-cli2 --fix",

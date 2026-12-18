@@ -59,6 +59,12 @@ jobs:
       - name: Test with coverage
         run: pnpm run test
 
+      - name: Build documentation site
+        run: pnpm run docs:build
+
+      - name: Validate documentation links and assets
+        run: pnpm run docs:check
+
   # npm Trusted Publishing (OIDC) is bound to this exact workflow filename and environment.
   # Exact-version detection makes reruns safe if npm succeeded but GitHub Release creation failed.
   publish:
@@ -110,3 +116,55 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: node .github/scripts/create-github-release.ts
+
+  deploy-docs:
+    name: Deploy documentation
+    needs: [publish, github-release]
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Checkout tagged commit
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Setup GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build documentation site
+        env:
+          DOCS_ORIGIN: ${{ steps.pages.outputs.origin }}
+          DOCS_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: pnpm run docs:build
+
+      - name: Validate documentation links and assets
+        env:
+          DOCS_ORIGIN: ${{ steps.pages.outputs.origin }}
+          DOCS_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: pnpm run docs:check
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist-docs
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

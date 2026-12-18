@@ -2,6 +2,10 @@
   "globs": ["*.md", "docs/**/*.md"],
   "config": {
     // Oxfmt is configured not to wrap Markdown prose. Do not enforce a fixed line length.
-    "MD013": false
+    "MD013": false,
+    // Docs pages under docs/site/ use frontmatter `title` for HTML <title> metadata while keeping a single H1 in the body for emitted plain Markdown.
+    "MD025": {
+      "front_matter_title": ""
+    }
   }
 }

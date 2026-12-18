@@ -13,9 +13,10 @@ pnpm run check
 pnpm run test
 ```
 
-- `pnpm run build` uses Vite+ Pack to generate ESM and declarations in `dist/`. Do not commit `dist/`, coverage output, or npm tarballs.
+- `pnpm run build` uses Vite+ Pack to generate ESM and declarations in `dist/`. Do not commit `dist/`, `dist-docs/`, coverage output, or npm tarballs.
 - `pnpm run check` runs Vite+ formatting, type-aware lint, type checking, Markdown lint, and `npm pack --ignore-scripts --dry-run`. Use `pnpm run fix` for automatic fixes.
 - `pnpm run test` builds `dist/` first (`pretest`) and runs both Vitest projects (`tests/unit` and `tests/package`) with Istanbul coverage. Include valid and invalid `RuleTester` cases for changed rule behavior, and keep `tests/package/exports.test.ts` verifying built `dist/` exports and real `vp lint` plugin loading. Test the public seam, not visitor internals, and keep tests offline.
+- `pnpm run docs:build` and `pnpm run docs:check` generate the GitHub Pages site (HTML, plain Markdown URLs, `llms.txt`, and `sitemap.xml`) from `docs/site/` into `dist-docs/` and validate internal routes, anchors, assets, Markdown counterparts, base-path links, and external links. Update `docs/site/` and `README.md` in the same PR as any functional change or new rule.
 - Use strict TypeScript ESM and document public symbols with JSDoc. Put lint, formatting, build, and test defaults in `vite.config.ts`; do not add standalone Oxlint, Oxfmt, or tsrs development dependencies.
 
 ## Package boundaries

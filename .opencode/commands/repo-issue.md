@@ -47,6 +47,7 @@ Analyze the issue title, body, labels, and comments alongside the codebase:
 3. **Outline a brief plan:**
    - Classification, branch name, and worktree name.
    - Files to modify and the public behavior to test.
+   - Documentation files to add or update (`docs/site/` pages, dedicated rule pages under `docs/site/rules/`, and `README.md`) whenever the issue introduces a functional change or a new rule.
    - Target suite: `tests/unit` for rule and `RuleTester` behavior, `tests/package` for built exports and real `vp lint` loading.
    - `CHANGELOG.md` entry when the change is user-facing.
 
@@ -84,7 +85,10 @@ Execute the plan inside the worktree:
 - **For functionality changes (bug fixes, API or behavior changes):**
   1. **Red:** Add a focused test at a public boundary in `tests/unit/` or `tests/package/`, exercising public APIs rather than visitor internals. Include valid and invalid `RuleTester` cases for rule behavior changes.
   2. Run the targeted test file, for example `pnpm exec vp test run tests/unit/<file>.test.ts`, and verify it **fails** for the intended behavior, not from missing build artifacts or toolchain errors.
-  3. **Implement:** Make the smallest clean change in `src/`, with JSDoc and `README.md` updates when public behavior or contracts change.
+  3. **Implement:** Make the smallest clean change in `src/`, with JSDoc updates and **required documentation updates in the same PR**:
+     - For any functional change or new rule, update `docs/site/` and `README.md` in the same pull request — never defer documentation updates to a follow-up PR.
+     - For a **new rule**, add a dedicated rule page under `docs/site/rules/<rule-name>.md` (with configuration, valid and invalid examples, and what the static check cannot verify), add it to `docs/site/rules/index.md` and `docs/site/index.md`, update `docs/site/quick-start.md` and `docs/site/faqs.md` as appropriate, and update `README.md`.
+     - For a **functional change to an existing rule or public contract**, update the affected page(s) in `docs/site/` (rule page, quick start, FAQs, or contributing) and `README.md` so examples, options, diagnostics, and limitations stay accurate.
   4. **Green:** Re-run the targeted test and verify it now **passes**.
 - **For operational / non-behavioral changes:**
   1. Apply the configuration, tooling, CI, or documentation changes cleanly.
@@ -111,11 +115,14 @@ Run the full verification suite inside the worktree with the pinned toolchain:
 pnpm run build
 pnpm run check
 pnpm run test
+pnpm run docs:build
+pnpm run docs:check
 ```
 
 - `pnpm run build` emits ESM (`.mjs`) and declarations (`.d.mts`) under `dist/` at the paths declared in `package.json`.
 - `pnpm run check` verifies Oxfmt formatting, type-aware Oxlint, TypeScript type checking, Markdown lint, and `npm pack --ignore-scripts --dry-run`.
 - `pnpm run test` builds again via `pretest` and runs the `unit` and `package` projects with Istanbul coverage.
+- `pnpm run docs:build` and `pnpm run docs:check` build the GitHub Pages documentation site into `dist-docs/` and validate internal routes, anchors, assets, Markdown counterparts, `llms.txt`, `sitemap.xml`, base-path prefixing, and external links.
 - Run `pnpm run fix` only if needed, review its diff, keep pre-existing user changes, and rerun the required verification.
 
 Do **not** commit or open a PR until every check and test passes with zero warnings or errors.
@@ -152,7 +159,7 @@ Do **not** commit or open a PR until every check and test passes with zero warni
    - `Closes #<issue_number>` for an open issue that is fully addressed, otherwise `Refs #<issue_number>`, plus how the change addresses it.
    - **Change type:** Functionality (TDD) or Operational.
    - **Summary:** Concise bullet list of changes and affected files.
-   - **Testing & verification:** Red-green test summary (if applicable) and exact commands run (`build`, `check`, `test`).
+   - **Testing & verification:** Red-green test summary (if applicable), documentation updates included (if functional change or new rule), and exact commands run (`build`, `check`, `test`, `docs:build`, `docs:check`).
    - **Notes / follow-ups:** Known limitations or follow-up items.
 
 6. Report CI without guessing:

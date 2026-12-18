@@ -5,6 +5,7 @@ yarn.lock
 
 # Build and test artifacts.
 dist/
+dist-docs/
 coverage/
 *.lcov
 *.tgz
